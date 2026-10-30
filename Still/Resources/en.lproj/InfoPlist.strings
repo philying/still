@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "Scan a two-factor setup QR code to add an authenticator account.";
+"NSFaceIDUsageDescription" = "Verify your identity to protect codes and encrypted backups.";

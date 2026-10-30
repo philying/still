@@ -1,0 +1,88 @@
+name: App Store delivery
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, for example 1.0.0'
+        required: true
+      build:
+        description: 'Existing uploaded build number (required for submit)'
+      operation:
+        type: choice
+        options: [testflight, submit]
+        default: testflight
+permissions:
+  contents: read
+concurrency:
+  group: app-store-delivery
+  cancel-in-progress: false
+jobs:
+  validate:
+    uses: ./.github/workflows/ci.yml
+  deliver:
+    needs: validate
+    runs-on: ${{ vars.APPLE_RUNNER || 'macos-latest' }}
+    environment: app-store
+    timeout-minutes: 60
+    env:
+      APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      APP_PROFILE_NAME: ${{ vars.APP_PROFILE_NAME }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      CERTIFICATE_BASE64: ${{ secrets.CERTIFICATE_BASE64 }}
+      CERTIFICATE_PASSWORD: ${{ secrets.CERTIFICATE_PASSWORD }}
+      PROFILE_BASE64: ${{ secrets.PROFILE_BASE64 }}
+      KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: false
+      - run: bundle install
+      - name: Resolve release identity
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_BUILD: ${{ inputs.build }}
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          python3 - <<'PY'
+          import os,re
+          version=os.environ.get('INPUT_VERSION') or os.environ['GITHUB_REF_NAME'].removeprefix('v')
+          build=os.environ.get('INPUT_BUILD') or str(1000000+int(os.environ['GITHUB_RUN_NUMBER']))
+          if not re.fullmatch(r'\d+\.\d+\.\d+',version): raise SystemExit('Invalid release version')
+          if not build.isdigit(): raise SystemExit('Invalid build number')
+          if os.environ.get('OPERATION')=='submit' and not os.environ.get('INPUT_BUILD'): raise SystemExit('Select an existing uploaded build')
+          with open(os.environ['GITHUB_ENV'],'a') as f: f.write(f'RELEASE_VERSION={version}\nRELEASE_BUILD={build}\n')
+          PY
+      - name: Import distribution signing
+        if: inputs.operation != 'submit'
+        run: bash scripts/import-signing.sh
+      - name: Archive and upload TestFlight
+        if: inputs.operation != 'submit'
+        run: bundle exec fastlane ios beta
+      - name: Submit existing version for review
+        if: inputs.operation == 'submit'
+        run: bundle exec fastlane ios submit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-evidence-${{ github.run_number }}
+          path: |
+            build/release/*.ipa
+            build/release/*.dSYM.zip
+            fastlane/report.xml
+          retention-days: 14
+      - name: Remove signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/still-signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/still-signing.p12" "$RUNNER_TEMP/still-profile.mobileprovision"
+          if [ -f "$RUNNER_TEMP/still-profile-path" ]; then
+            profile_path="$(cat "$RUNNER_TEMP/still-profile-path")"
+            rm -f "$profile_path" "$RUNNER_TEMP/still-profile-path"
+          fi

@@ -1,0 +1,39 @@
+name: Native Swift validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  unit-and-build:
+    runs-on: ${{ vars.APPLE_RUNNER || 'macos-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate translations
+        run: python3 scripts/check_localization.py
+      - name: Unit tests and strict 100% package coverage
+        run: bash scripts/test.sh
+      - name: Compile app and all native test targets
+        run: xcodebuild -project Still.xcodeproj -scheme Still -destination 'generic/platform=iOS Simulator' -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build-for-testing
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-coverage
+          path: TestEvidence/
+  native-ui:
+    runs-on: ${{ vars.APPLE_RUNNER || 'macos-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ['iPhone 17', 'iPhone Duo']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native UI tests and Xcode coverage
+        run: bash scripts/test-ios.sh '${{ matrix.device }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-${{ matrix.device }}
+          path: TestEvidence/
