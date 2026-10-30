@@ -1,0 +1,43 @@
+def required(name)
+  value = ENV[name]
+  UI.user_error!("Missing #{name}") if value.to_s.empty?
+  value
+end
+
+def asc_key
+  app_store_connect_api_key(key_id: required('ASC_KEY_ID'), issuer_id: required('ASC_ISSUER_ID'), key_content: required('ASC_KEY_P8_BASE64'), is_key_content_base64: true)
+end
+
+def release_version
+  value = required('RELEASE_VERSION')
+  UI.user_error!('Version must be MAJOR.MINOR.PATCH') unless value.match?(/\A\d+\.\d+\.\d+\z/)
+  value
+end
+
+default_platform(:ios)
+platform :ios do
+  desc 'Build a signed archive and upload to TestFlight'
+  lane :beta do
+    key = asc_key
+    version = release_version
+    team = required('APPLE_TEAM_ID')
+    bundle = required('APP_BUNDLE_ID')
+    profile = required('APP_PROFILE_NAME')
+    build = required('RELEASE_BUILD')
+    UI.user_error!('Build must be numeric') unless build.match?(/\A\d+\z/)
+    build_app(project: 'Still.xcodeproj', scheme: 'Still', configuration: 'Release', clean: true,
+      export_method: 'app-store-connect', output_directory: 'build/release', output_name: 'Still.ipa',
+      xcargs: "DEVELOPMENT_TEAM=#{team} PRODUCT_BUNDLE_IDENTIFIER=#{bundle} MARKETING_VERSION=#{version} CURRENT_PROJECT_VERSION=#{build} CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY='Apple Distribution' PROVISIONING_PROFILE_SPECIFIER='#{profile}'",
+      export_options: {signingStyle: 'manual', teamID: team, provisioningProfiles: {bundle => profile}})
+    upload_to_testflight(api_key: key, ipa: 'build/release/Still.ipa', skip_waiting_for_build_processing: true)
+  end
+
+  desc 'Submit an already uploaded build for Apple review; release remains manual'
+  lane :submit do
+    upload_to_app_store(api_key: asc_key, app_identifier: required('APP_BUNDLE_ID'),
+      app_version: release_version, build_number: required('RELEASE_BUILD'),
+      skip_binary_upload: true, skip_metadata: true, skip_screenshots: true,
+      submit_for_review: true, automatic_release: false, force: true,
+      run_precheck_before_submit: true, precheck_include_in_app_purchases: false)
+  end
+end
