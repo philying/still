@@ -6,7 +6,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 catalog = json.loads((root/'Still/Resources/Localizable.xcstrings').read_text())['strings']
-prefixes = 'action|lock|home|code|add|camera|settings|language|sync|migration|backup|restore|deleted|error'
+prefixes = 'action|lock|home|code|add|camera|settings|language|sync|migration|backup|restore|deleted|error|membership'
 required = set()
 for directory in ['Still', 'Sources/AuthenticatorApplication']:
     for path in (root/directory).rglob('*.swift'):

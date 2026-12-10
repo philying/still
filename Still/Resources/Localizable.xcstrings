@@ -1472,6 +1472,166 @@
           }
         }
       }
+    },
+    "membership.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STILL 月度订阅"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STILL Monthly"
+          }
+        }
+      }
+    },
+    "membership.benefits": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "订阅即可添加账号、使用验证码，并将加密账号同步到 iCloud。订阅到期后，仍可备份和迁移已有账号。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscribe to add accounts, use verification codes, and sync your encrypted accounts to iCloud. Backup and transfer stay available when your subscription ends."
+          }
+        }
+      }
+    },
+    "membership.view": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看月度方案"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View monthly plan"
+          }
+        }
+      }
+    },
+    "membership.manage": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理订阅"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage subscription"
+          }
+        }
+      }
+    },
+    "membership.restore": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复购买"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore purchases"
+          }
+        }
+      }
+    },
+    "membership.none": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Apple 账户当前没有有效订阅。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Apple Account has no active subscription."
+          }
+        }
+      }
+    },
+    "membership.pending": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购买正在等待批准。批准后将自动开通。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your purchase is awaiting approval. Access starts once it is approved."
+          }
+        }
+      }
+    },
+    "membership.failed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认购买，请稍后重试或恢复购买。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your purchase could not be verified. Try again or restore purchases."
+          }
+        }
+      }
+    },
+    "membership.privacy": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私政策"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy policy"
+          }
+        }
+      }
+    },
+    "membership.privacyDetail": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STILL 在本机生成验证码，并加密保存账号和验证密钥。启用 iCloud 同步后，加密备份会保存到你的私人 iCloud 容器，加密密钥通过 iCloud 钥匙串同步。导出的备份文件由你自行保管。Apple 处理订阅付款，STILL 通过 App Store 验证订阅状态。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STILL generates codes on your device and encrypts stored accounts and authentication secrets. When you sync with iCloud, an encrypted backup is stored in your private iCloud container and its encryption key syncs via iCloud Keychain. You control exported backup files. Apple processes subscription payments. STILL verifies subscription access with the App Store."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

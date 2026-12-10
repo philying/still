@@ -32,6 +32,7 @@ app_sources = [file(str(p.relative_to(ROOT)), 'sourcecode.swift') for p in sorte
 test_sources = [file(str(p.relative_to(ROOT)), 'sourcecode.swift') for p in sorted((ROOT/'Tests').rglob('*.swift'))]
 ui_sources = [file(str(p.relative_to(ROOT)), 'sourcecode.swift') for p in sorted((ROOT/'StillUITests').glob('*.swift'))]
 resources = [file('Still/Resources/Colors.xcassets', 'folder.assetcatalog'), file('Still/Resources/Localizable.xcstrings', 'text.json.xcstrings')]
+store_config = file("StoreKit/Still.storekit", "text")
 localized = [put('privacy-'+lang,'PBXFileReference',lastKnownFileType='text.plist.strings',name=lang,path=f'Still/Resources/{lang}.lproj/InfoPlist.strings',sourceTree='<group>') for lang in ['en','zh-Hans']]
 privacy = put('privacy', 'PBXVariantGroup', children=localized,name='InfoPlist.strings',sourceTree='<group>')
 files.append(privacy);resources.append(privacy)
@@ -43,6 +44,8 @@ for name, product_type, extension, sources in [('Still','com.apple.product-type.
     if name!='StillUITests':frameworks=[put(name+'-core','PBXBuildFile',productRef=core), put(name+'-application','PBXBuildFile',productRef=application)]
     phases.append(put(name+'-frameworks','PBXFrameworksBuildPhase',buildActionMask=2147483647,files=frameworks,runOnlyForDeploymentPostprocessing=0))
     if name=='Still':phases.append(put('resources','PBXResourcesBuildPhase',buildActionMask=2147483647,files=[build(ref,'resource') for ref in resources],runOnlyForDeploymentPostprocessing=0))
+    if name=='StillUITests':
+        phases.append(put('ui-resources','PBXResourcesBuildPhase',buildActionMask=2147483647,files=[build(store_config,'ui-resource')],runOnlyForDeploymentPostprocessing=0))
     settings={'PRODUCT_BUNDLE_IDENTIFIER':'design.still.'+name.lower(), 'MARKETING_VERSION':'0.1.0','CURRENT_PROJECT_VERSION':'1','PRODUCT_NAME':'$(TARGET_NAME)','SWIFT_VERSION':'6.0','IPHONEOS_DEPLOYMENT_TARGET':'17.0','TARGETED_DEVICE_FAMILY':'1,2','SDKROOT':'iphoneos','SUPPORTED_PLATFORMS':'iphoneos iphonesimulator','CODE_SIGN_STYLE':'Automatic','GENERATE_INFOPLIST_FILE':'YES','SWIFT_EMIT_LOC_STRINGS':'NO'}
     if name=='Still':settings.update({'GENERATE_INFOPLIST_FILE':'NO','INFOPLIST_FILE':'Still/Info.plist','CODE_SIGN_ENTITLEMENTS':'Still/Still.entitlements'})
     if name=='StillUITests':settings['TEST_TARGET_NAME']='Still'
@@ -62,7 +65,7 @@ scheme=f'''<?xml version="1.0" encoding="UTF-8"?>
 <Scheme LastUpgradeVersion="2710" version="1.7">
 <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES"><BuildActionEntries><BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">{reference('Still')}</BuildActionEntry></BuildActionEntries></BuildAction>
 <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.LLDB" codeCoverageEnabled="YES" onlyGenerateCoverageForSpecifiedTargets="NO"><Testables><TestableReference skipped="NO">{reference('AuthenticatorCoreTests')}</TestableReference><TestableReference skipped="NO">{reference('StillUITests')}</TestableReference></Testables></TestAction>
-<LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" debugServiceExtension="internal" allowLocationSimulation="YES"><BuildableProductRunnable runnableDebuggingMode="0">{reference('Still')}</BuildableProductRunnable></LaunchAction>
+<LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" debugServiceExtension="internal" allowLocationSimulation="YES"><BuildableProductRunnable runnableDebuggingMode="0">{reference('Still')}</BuildableProductRunnable><StoreKitConfigurationFileReference identifier="../../StoreKit/Still.storekit"/></LaunchAction>
 <ProfileAction buildConfiguration="Release" shouldUseLaunchSchemeArgsEnv="YES" savedToolIdentifier="" useCustomWorkingDirectory="NO" debugDocumentVersioning="YES"><BuildableProductRunnable runnableDebuggingMode="0">{reference('Still')}</BuildableProductRunnable></ProfileAction>
 <AnalyzeAction buildConfiguration="Debug"/><ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES"/>
 </Scheme>'''

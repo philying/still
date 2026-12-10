@@ -1,14 +1,16 @@
 import XCTest
+import StoreKitTest
 
 @MainActor
 final class StillUITests: XCTestCase {
-    private func launch(empty: Bool = false, chinese: Bool = false) -> XCUIApplication {
+    private func launch(empty: Bool = false, chinese: Bool = false, subscribedFixture: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing", "-AppleLanguages", chinese ? "(zh-Hans)" : "(en)", "-AppleLocale", chinese ? "zh_CN" : "en_US"]
         app.launchEnvironment["STILL_TEST_LANGUAGE"] = chinese ? "chinese" : "english"
         if empty { app.launchArguments.append("--empty-vault") }
+        if subscribedFixture { app.launchArguments.append("--fixture-membership") }
         app.launch()
-        XCTAssertTrue(app.buttons["addAccountButton"].waitForExistence(timeout: 10))
+        if subscribedFixture { XCTAssertTrue(app.buttons["addAccountButton"].waitForExistence(timeout: 10)) }
         return app
     }
 
@@ -60,6 +62,37 @@ final class StillUITests: XCTestCase {
         XCTAssertTrue(app.switches["I saved the recovery key in a separate, safe place"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Save encrypted backup"].isEnabled)
         screenshot("encrypted-backup", app: app)
+    }
+
+    func testMonthlyTrialAndExpiryKeepRecoveryAvailable() async throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "Still", withExtension: "storekit"))
+        let session = try SKTestSession(contentsOf: url)
+        session.disableDialogs = true
+        session.storefront = "CHN"
+        session.clearTransactions()
+        defer { session.clearTransactions() }
+
+        let app = launch(subscribedFixture: false)
+        let plan = app.buttons["View monthly plan"]
+        XCTAssertTrue(plan.waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["addAccountButton"].exists)
+        plan.tap()
+        XCTAssertTrue(app.buttons["Restore purchases"].waitForExistence(timeout: 10))
+        let id = "design.still.authenticator.monthly"
+        let price = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS %@", "9.9")
+        ).firstMatch
+        XCTAssertTrue(price.waitForExistence(timeout: 20), app.debugDescription)
+        let trial = try await session.buyProduct(identifier: id)
+        XCTAssertEqual(trial.offerType, .introductory)
+        let expires = try XCTUnwrap(trial.expirationDate)
+        XCTAssertEqual(expires.timeIntervalSince(trial.purchaseDate), 7 * 86_400, accuracy: 3600)
+        XCTAssertTrue(app.buttons["addAccountButton"].waitForExistence(timeout: 40))
+        try session.forceRenewalOfSubscription(productIdentifier: id)
+        try session.expireSubscription(productIdentifier: id)
+        XCTAssertTrue(plan.waitForExistence(timeout: 45))
+        app.buttons["Encrypted backup"].tap()
+        XCTAssertTrue(app.buttons["Create encrypted backup"].exists)
     }
 
     private func screenshot(_ name: String, app: XCUIApplication) {

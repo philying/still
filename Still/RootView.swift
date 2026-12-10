@@ -2,10 +2,11 @@ import SwiftUI
 import AuthenticatorCore
 import AuthenticatorApplication
 
-enum AppRoute: String, Identifiable { case add, settings, migration, backup, restore, deleted; var id: String { rawValue } }
+enum AppRoute: String, Identifiable { case subscription, add, settings, migration, backup, restore, deleted; var id: String { rawValue } }
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var membership: Membership
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
@@ -16,7 +17,10 @@ struct RootView: View {
         GeometryReader { geometry in
             let expanded = AdaptiveLayout.resolve(width: geometry.size.width, accessibility: typeSize.isAccessibilitySize) == .expanded
             Group {
-                if model.isUnlocked {
+                if !model.isUnlocked { lockScreen }
+                else if membership.access == .checking { ProgressView() }
+                else if membership.access == .inactive { membershipGate }
+                else {
                     HStack(spacing: 0) {
                         accountList(expanded: expanded)
                             .frame(maxWidth: expanded ? 310 : .infinity)
@@ -25,13 +29,16 @@ struct RootView: View {
                             accountDetail.frame(maxWidth: .infinity)
                         }
                     }
-                } else { lockScreen }
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.paper)
             .foregroundStyle(Theme.ink)
         }
         .overlay { if scenePhase != .active { Theme.paper.overlay(Image(systemName: "lock.shield").font(.largeTitle).foregroundStyle(Theme.green)).ignoresSafeArea() } }
+        .onChange(of: membership.access) { _, access in
+            if access == .active && route == .subscription { route = nil }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { route = nil; model.lock() }
         }
@@ -39,7 +46,10 @@ struct RootView: View {
             NavigationStack {
                 Group {
                     switch route {
-                    case .add: AddAccountView()
+                    case .subscription: MonthlySubscriptionView()
+                    case .add:
+                        if membership.access == .active { AddAccountView() }
+                        else { MonthlySubscriptionView() }
                     case .settings: SettingsView()
                     case .migration: MigrationView()
                     case .backup: BackupView()
@@ -54,6 +64,24 @@ struct RootView: View {
         .alert("error.title", isPresented: Binding(get: { model.errorKey != nil }, set: { if !$0 { model.errorKey = nil } })) {
             Button("action.ok") { model.errorKey = nil }
         } message: { Text(LocalizedStringKey(model.errorKey ?? "error.save")) }
+    }
+
+    private var membershipGate: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                Image(systemName: "lock.shield").font(.system(size: 56, weight: .ultraLight)).foregroundStyle(Theme.green)
+                Text("membership.title").font(.system(.largeTitle, design: .serif))
+                Text("membership.benefits").foregroundStyle(Theme.muted)
+                Button("membership.view") { route = .subscription }.buttonStyle(PrimaryStyle())
+                Divider()
+                if !model.vault.visibleAccounts.isEmpty {
+                    Button("backup.title") { route = .backup }
+                }
+                Button("migration.title") { route = .migration }
+                Button("settings.title") { route = .settings }
+            }.multilineTextAlignment(.center).frame(maxWidth: 400).padding(28)
+                .frame(maxWidth: .infinity)
+        }.scrollBounceBehavior(.basedOnSize)
     }
 
     private var lockScreen: some View {

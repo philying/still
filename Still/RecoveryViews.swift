@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import UniformTypeIdentifiers
 import AuthenticatorCore
 import AuthenticatorApplication
@@ -18,6 +19,8 @@ struct BackupDocument: FileDocument {
 
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var membership: Membership
+    @State private var manageSubscription = false
     @AppStorage("language") private var language = AppLanguage.system.rawValue
     var body: some View {
         Form {
@@ -28,9 +31,18 @@ struct SettingsView: View {
                     Text("English").tag(AppLanguage.english.rawValue)
                 }.accessibilityIdentifier("languagePicker")
             }
+            Section("membership.title") {
+                if membership.access == .active {
+                    Button("membership.manage") { manageSubscription = true }
+                } else {
+                    NavigationLink("membership.view") { MonthlySubscriptionView() }
+                }
+            }
             Section("settings.protection") {
                 Label(LocalizedStringKey(model.syncKey), systemImage: "icloud")
-                Button("sync.now") { Task { await model.sync(restoreOnly: false) } }.disabled(model.isBusy)
+                if membership.access == .active {
+                    Button("sync.now") { Task { await model.sync(restoreOnly: false) } }.disabled(model.isBusy)
+                }
                 NavigationLink("backup.title") { BackupView() }
                 NavigationLink("migration.title") { MigrationView() }
                 NavigationLink("deleted.title") { DeletedAccountsView() }
@@ -40,6 +52,7 @@ struct SettingsView: View {
         }
         .scrollContentBackground(.hidden).background(Theme.paper)
         .navigationTitle("settings.title")
+        .manageSubscriptionsSheet(isPresented: $manageSubscription)
     }
 }
 

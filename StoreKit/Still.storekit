@@ -1,0 +1,35 @@
+{
+  "identifier": "7B57FA37-2F02-4BF2-9F5F-60BE1644AB8E",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": { "_locale": "zh_CN", "_storefront": "CHN" },
+  "subscriptionGroups": [{
+    "id": "93B83CB6-48FF-4E32-B2B8-A173433DFD85",
+    "localizations": [],
+    "name": "STILL",
+    "subscriptions": [{
+      "adHocOffers": [],
+      "codeOffers": [],
+      "displayPrice": "9.90",
+      "familyShareable": false,
+      "groupNumber": 1,
+      "internalID": "A719EAB5-63E8-4442-BFC7-8A4CD6FBA754",
+      "introductoryOffer": {
+        "internalID": "6CF46935-72B8-4F91-B8F1-ABE82FD09AA5",
+        "numberOfPeriods": 1,
+        "paymentMode": "free",
+        "subscriptionPeriod": "P1W"
+      },
+      "localizations": [
+        { "locale": "en_US", "displayName": "STILL Monthly", "description": "Verification codes and iCloud sync." },
+        { "locale": "zh_Hans", "displayName": "STILL 月度订阅", "description": "使用验证码和 iCloud 同步功能。" }
+      ],
+      "productID": "design.still.authenticator.monthly",
+      "recurringSubscriptionPeriod": "P1M",
+      "referenceName": "STILL Monthly",
+      "subscriptionGroupID": "93B83CB6-48FF-4E32-B2B8-A173433DFD85",
+      "type": "RecurringSubscription"
+    }]
+  }],
+  "version": { "major": 3, "minor": 0 }
+}

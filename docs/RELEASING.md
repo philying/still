@@ -36,3 +36,15 @@ git push origin v1.0.0
 ## 当前状态
 
 工作流文件已落地，尚未连接真实 GitHub 仓库或执行 GitHub Actions，尚未验证真实签名与 App Store 上传。正式启用前应先完成一次 TestFlight 上传演练，再启用提交审核。
+
+## 月度订阅
+
+本地调试使用 `StoreKit/Still.storekit`。Xcode 的 Still scheme 已关联该文件。TestFlight 和 App Store 使用 App Store Connect 商品。
+
+1. 由账户持有人在“商务”签署付费 App 协议，并填写税务和收款信息。
+2. 在 App 的“订阅”中创建 STILL 订阅群组，添加自动续期订阅。产品 ID 填 `design.still.authenticator.monthly`，周期选「1 个月」。添加中英文名称、说明和审核截图。
+3. 选择中国大陆店面，核实并选择 ¥9.90 的月度价格点。若后台未提供该价格点，需要产品负责人确认售价后再发布。为计划销售的店面分别核实价格与可售状态。
+4. 在推介优惠中选择「免费试用」和「1 周」，设置适用店面和起止时间。Apple 按订阅群组判断资格。购买页由 StoreKit 显示该 Apple 账户实际可用的优惠及本地化续订价格。
+5. 在 TestFlight 用沙盒账号验证首次购买、已使用试用的账号、续费、取消后的剩余权益、恢复购买和到期后的备份入口。上传公开隐私政策链接，在版本页面关联首次订阅，再按原流程手动提交审核。
+
+[Apple 付费协议](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements/) · [订阅定价](https://developer.apple.com/help/app-store-connect/manage-subscriptions/manage-pricing-for-auto-renewable-subscriptions/) · [试用优惠](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-introductory-offers-for-auto-renewable-subscriptions/) · [首次订阅审核](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase/)
