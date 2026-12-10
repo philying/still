@@ -14,6 +14,23 @@ final class StillUITests: XCTestCase {
         return app
     }
 
+    func testCaptureStoreScreens() {
+        XCUIDevice.shared.orientation = .portrait
+        for chinese in [true, false] {
+            let app = launch(chinese: chinese)
+            let prefix = chinese ? "zh-Hans" : "en-US"
+            screenshot(prefix + "-01-home", app: app)
+            app.buttons[chinese ? "换手机" : "New iPhone"].tap()
+            XCTAssertTrue(app.navigationBars[chinese ? "换手机与恢复" : "Transfer & restore"].waitForExistence(timeout: 10))
+            screenshot(prefix + "-02-transfer", app: app)
+            app.buttons[chinese ? "完成" : "Done"].tap()
+            app.buttons["addAccountButton"].tap()
+            XCTAssertTrue(app.textFields[chinese ? "服务名称" : "Service name"].waitForExistence(timeout: 10))
+            screenshot(prefix + "-03-add", app: app)
+            app.terminate()
+        }
+    }
+
     func testEnglishPortraitAndLandscapePreserveAccount() {
         XCUIDevice.shared.orientation = .portrait
         let app = launch()

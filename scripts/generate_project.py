@@ -47,7 +47,7 @@ for name, product_type, extension, sources in [('Still','com.apple.product-type.
     if name=='StillUITests':
         phases.append(put('ui-resources','PBXResourcesBuildPhase',buildActionMask=2147483647,files=[build(store_config,'ui-resource')],runOnlyForDeploymentPostprocessing=0))
     settings={'PRODUCT_BUNDLE_IDENTIFIER':'design.still.'+name.lower(), 'MARKETING_VERSION':'0.1.0','CURRENT_PROJECT_VERSION':'1','PRODUCT_NAME':'$(TARGET_NAME)','SWIFT_VERSION':'6.0','IPHONEOS_DEPLOYMENT_TARGET':'17.0','TARGETED_DEVICE_FAMILY':'1,2','SDKROOT':'iphoneos','SUPPORTED_PLATFORMS':'iphoneos iphonesimulator','CODE_SIGN_STYLE':'Automatic','GENERATE_INFOPLIST_FILE':'YES','SWIFT_EMIT_LOC_STRINGS':'NO'}
-    if name=='Still':settings.update({'GENERATE_INFOPLIST_FILE':'NO','INFOPLIST_FILE':'Still/Info.plist','CODE_SIGN_ENTITLEMENTS':'Still/Still.entitlements'})
+    if name=='Still':settings.update({'ASSETCATALOG_COMPILER_APPICON_NAME':'AppIcon','DEVELOPMENT_TEAM':'5257U47Z24','GENERATE_INFOPLIST_FILE':'NO','INFOPLIST_FILE':'Still/Info.plist','CODE_SIGN_ENTITLEMENTS':'Still/Still.entitlements'})
     if name=='StillUITests':settings['TEST_TARGET_NAME']='Still'
     dependencies=[]
     if name=='StillUITests':
