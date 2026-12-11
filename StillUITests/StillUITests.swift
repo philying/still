@@ -3,12 +3,13 @@ import StoreKitTest
 
 @MainActor
 final class StillUITests: XCTestCase {
-    private func launch(empty: Bool = false, chinese: Bool = false, subscribedFixture: Bool = true) -> XCUIApplication {
+    private func launch(empty: Bool = false, chinese: Bool = false, subscribedFixture: Bool = true, expiredTrial: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing", "-AppleLanguages", chinese ? "(zh-Hans)" : "(en)", "-AppleLocale", chinese ? "zh_CN" : "en_US"]
         app.launchEnvironment["STILL_TEST_LANGUAGE"] = chinese ? "chinese" : "english"
         if empty { app.launchArguments.append("--empty-vault") }
         if subscribedFixture { app.launchArguments.append("--fixture-membership") }
+        if expiredTrial { app.launchArguments.append("--expired-trial") }
         app.launch()
         if subscribedFixture { XCTAssertTrue(app.buttons["addAccountButton"].waitForExistence(timeout: 10)) }
         return app
@@ -81,7 +82,16 @@ final class StillUITests: XCTestCase {
         screenshot("encrypted-backup", app: app)
     }
 
-    func testMonthlyTrialAndExpiryKeepRecoveryAvailable() async throws {
+    func testFirstLaunchOpensAccountsWithoutAStorePurchase() {
+        let app = launch(empty: true, subscribedFixture: false)
+        XCTAssertTrue(app.buttons["addAccountButton"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["View monthly plan"].exists)
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.staticTexts["Free trial until"].exists)
+        XCTAssertTrue(app.buttons["Sync to iCloud now"].exists)
+    }
+
+    func testExpiredTrialPurchaseAndExpiryKeepRecoveryAvailable() async throws {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "Still", withExtension: "storekit"))
         let session = try SKTestSession(contentsOf: url)
         session.disableDialogs = true
@@ -89,7 +99,7 @@ final class StillUITests: XCTestCase {
         session.clearTransactions()
         defer { session.clearTransactions() }
 
-        let app = launch(subscribedFixture: false)
+        let app = launch(subscribedFixture: false, expiredTrial: true)
         let plan = app.buttons["View monthly plan"]
         XCTAssertTrue(plan.waitForExistence(timeout: 15))
         XCTAssertFalse(app.buttons["addAccountButton"].exists)
@@ -100,10 +110,9 @@ final class StillUITests: XCTestCase {
             NSPredicate(format: "label CONTAINS %@", "9.9")
         ).firstMatch
         XCTAssertTrue(price.waitForExistence(timeout: 20), app.debugDescription)
-        let trial = try await session.buyProduct(identifier: id)
-        XCTAssertEqual(trial.offerType, .introductory)
-        let expires = try XCTUnwrap(trial.expirationDate)
-        XCTAssertEqual(expires.timeIntervalSince(trial.purchaseDate), 7 * 86_400, accuracy: 3600)
+        screenshot("monthly-price-after-trial", app: app)
+        let purchase = try await session.buyProduct(identifier: id)
+        XCTAssertNotEqual(purchase.offerType, .introductory)
         XCTAssertTrue(app.buttons["addAccountButton"].waitForExistence(timeout: 40))
         try session.forceRenewalOfSubscription(productIdentifier: id)
         try session.expireSubscription(productIdentifier: id)

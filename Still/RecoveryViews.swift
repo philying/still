@@ -34,13 +34,15 @@ struct SettingsView: View {
             Section("membership.title") {
                 if membership.access == .active {
                     Button("membership.manage") { manageSubscription = true }
+                } else if membership.access == .trial, let end = membership.trialEnd {
+                    LabeledContent("membership.trialUntil") { Text(end, style: .date) }
                 } else {
                     NavigationLink("membership.view") { MonthlySubscriptionView() }
                 }
             }
             Section("settings.protection") {
                 Label(LocalizedStringKey(model.syncKey), systemImage: "icloud")
-                if membership.access == .active {
+                if membership.access.canUseAccounts {
                     Button("sync.now") { Task { await model.sync(restoreOnly: false) } }.disabled(model.isBusy)
                 }
                 NavigationLink("backup.title") { BackupView() }

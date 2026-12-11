@@ -19,7 +19,7 @@ struct RootView: View {
             Group {
                 if !model.isUnlocked { lockScreen }
                 else if membership.access == .checking { ProgressView() }
-                else if membership.access == .inactive { membershipGate }
+                else if !membership.access.canUseAccounts { membershipGate }
                 else {
                     HStack(spacing: 0) {
                         accountList(expanded: expanded)
@@ -48,7 +48,7 @@ struct RootView: View {
                     switch route {
                     case .subscription: MonthlySubscriptionView()
                     case .add:
-                        if membership.access == .active { AddAccountView() }
+                        if membership.access.canUseAccounts { AddAccountView() }
                         else { MonthlySubscriptionView() }
                     case .settings: SettingsView()
                     case .migration: MigrationView()
@@ -70,8 +70,11 @@ struct RootView: View {
         ScrollView {
             VStack(spacing: 20) {
                 Image(systemName: "lock.shield").font(.system(size: 56, weight: .ultraLight)).foregroundStyle(Theme.green)
-                Text("membership.title").font(.system(.largeTitle, design: .serif))
+                Text(membership.access == .unavailable ? "membership.unavailable" : "membership.expired").font(.system(.largeTitle, design: .serif))
                 Text("membership.benefits").foregroundStyle(Theme.muted)
+                if membership.access == .unavailable {
+                    Button("membership.retry") { Task { await membership.refresh() } }
+                }
                 Button("membership.view") { route = .subscription }.buttonStyle(PrimaryStyle())
                 Divider()
                 if !model.vault.visibleAccounts.isEmpty {

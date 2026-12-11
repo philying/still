@@ -14,12 +14,7 @@
       "familyShareable": false,
       "groupNumber": 1,
       "internalID": "A719EAB5-63E8-4442-BFC7-8A4CD6FBA754",
-      "introductoryOffer": {
-        "internalID": "6CF46935-72B8-4F91-B8F1-ABE82FD09AA5",
-        "numberOfPeriods": 1,
-        "paymentMode": "free",
-        "subscriptionPeriod": "P1W"
-      },
+      "introductoryOffer": null,
       "localizations": [
         { "locale": "en_US", "displayName": "STILL Monthly", "description": "Verification codes and iCloud sync." },
         { "locale": "zh_Hans", "displayName": "STILL 月度订阅", "description": "使用验证码和 iCloud 同步功能。" }

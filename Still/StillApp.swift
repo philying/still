@@ -13,7 +13,7 @@ struct StillApp: App {
         #endif
     }
     @StateObject private var model = AppModel(dependencies: .runtime)
-    @StateObject private var membership = Membership(currentEntitlement: MonthlyPlan.hasEntitlement)
+    @StateObject private var membership = Membership(trialStart: TrialClock.firstUse, now: Date.init, currentEntitlement: MonthlyPlan.hasEntitlement)
     @Environment(\.scenePhase) private var phase
     @AppStorage("language") private var language = AppLanguage.system.rawValue
     private var locale: Locale {
@@ -32,7 +32,9 @@ struct StillApp: App {
                     // Recheck while open too, including an expiry with no new purchase.
                     repeat {
                         await membership.refresh()
-                        do { try await Task.sleep(for: .seconds(30)) } catch { return }
+                        let remaining = membership.trialEnd?.timeIntervalSinceNow ?? 30
+                        let delay = membership.access == .trial ? min(30, max(0.01, remaining)) : 30
+                        do { try await Task.sleep(for: .seconds(delay)) } catch { return }
                     } while !Task.isCancelled
                 }
                 .task {

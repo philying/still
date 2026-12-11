@@ -43,6 +43,44 @@ struct KeyStore {
     }
 }
 
+enum TrialClock {
+    static func firstUse() throws -> Date {
+        #if DEBUG && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
+            return ProcessInfo.processInfo.arguments.contains("--expired-trial") ? .distantPast : testStart
+        }
+        #endif
+        let identity: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "design.still.authenticator.membership",
+            kSecAttrAccount as String: "first-use",
+            kSecAttrSynchronizable as String: true
+        ]
+        var query = identity
+        query[kSecReturnData as String] = true
+        func read() throws -> Date? {
+            var item: CFTypeRef?
+            let status = SecItemCopyMatching(query as CFDictionary, &item)
+            if status == errSecItemNotFound { return nil }
+            guard status == errSecSuccess, let data = item as? Data else { throw PlatformFailure.keychain(status) }
+            return try JSONDecoder().decode(Date.self, from: data)
+        }
+        if let existing = try read() { return existing }
+        let start = Date()
+        var entry = identity
+        entry[kSecValueData as String] = try JSONEncoder().encode(start)
+        entry[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        let status = SecItemAdd(entry as CFDictionary, nil)
+        if status == errSecDuplicateItem, let existing = try read() { return existing }
+        guard status == errSecSuccess else { throw PlatformFailure.keychain(status) }
+        return start
+    }
+
+    #if DEBUG && targetEnvironment(simulator)
+    private static let testStart = Date()
+    #endif
+}
+
 struct DiskVaultStorage: VaultStorage {
     let url: URL
     static func application() throws -> DiskVaultStorage {
