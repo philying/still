@@ -21,6 +21,21 @@
 7. 默认使用 GitHub 托管的 xcode-27 ARM64 镜像，按实际兼容的运行时分别运行 iPhone 18 Pro 和 iPhone Duo。仓库变量 APPLE_RUNNER 可覆盖镜像。
 8. 在本机或 CI 运行 bundle install 后，将生成的 Gemfile.lock 提交以锁定 fastlane 依赖。本次未下载或执行 fastlane，也未上传任何构建。
 
+## 首次准备 Apple 凭据（无需本机 Xcode）
+
+1. 在 macOS「钥匙串访问」的「证书助理」中选择「从证书颁发机构请求证书」，保存 CSR 到磁盘。在 [Apple Developer Certificates](https://developer.apple.com/account/resources/certificates/list) 创建 Apple Distribution 证书并上传 CSR。下载证书，在生成 CSR 的同一台 Mac 上双击导入。在「我的证书」中选择含对应私钥的证书，导出为设有密码的 .p12。若已有可用的团队分发证书及对应私钥，可直接使用。
+2. 在 [Profiles](https://developer.apple.com/account/resources/profiles/list) 创建 App Store Connect 分发描述文件，选择 design.still.still 和上一步的分发证书，命名为 STILL App Store 后下载。若已有合适的描述文件，使用其实际名称更新环境变量 APP_PROFILE_NAME。
+3. 在 [App Store Connect → 用户和访问 → 集成](https://appstoreconnect.apple.com/access/integrations/api) 创建团队 API 密钥。App Manager 角色可用于本项目的上传和手动提审。记下 Key ID 和 Issuer ID，把只能下载一次的 .p8 保存在安全位置。
+4. 在 [仓库设置 → Environments → app-store](https://github.com/philying/still/settings/environments) 的 Environment secrets 中录入 ASC_KEY_ID、ASC_ISSUER_ID 和 CERTIFICATE_PASSWORD。三个文件可用已登录的 GitHub CLI 从文件直接写入环境 Secret。请在下面命令中替换文件路径；文件内容通过管道传输。
+
+```sh
+base64 -i "/path/to/AuthKey.p8" | tr -d '\n' | gh secret set ASC_KEY_P8_BASE64 -R philying/still --env app-store
+base64 -i "/path/to/distribution.p12" | tr -d '\n' | gh secret set CERTIFICATE_BASE64 -R philying/still --env app-store
+base64 -i "/path/to/profile.mobileprovision" | tr -d '\n' | gh secret set PROFILE_BASE64 -R philying/still --env app-store
+```
+
+证书或描述文件过期前更新对应 Secrets。轮换 API 密钥时同时更新 Key ID 和 .p8。
+
 ## 发布
 
 ```sh
