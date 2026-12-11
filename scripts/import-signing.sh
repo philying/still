@@ -3,7 +3,7 @@ set -euo pipefail
 : "${CERTIFICATE_BASE64:?Missing distribution certificate}"
 : "${CERTIFICATE_PASSWORD:?Missing certificate password}"
 : "${PROFILE_BASE64:?Missing provisioning profile}"
-: "${KEYCHAIN_PASSWORD:?Missing temporary keychain password}"
+KEYCHAIN_PASSWORD="$(openssl rand -hex 32)"
 python3 - <<'PY'
 import base64,os
 from pathlib import Path
@@ -30,7 +30,7 @@ if not re.fullmatch(r'[A-Za-z0-9 _.-]+',name): raise SystemExit('Unsupported pro
 if team not in p['TeamIdentifier'] or p['Name']!=name: raise SystemExit('Profile identity mismatch')
 if p['Entitlements']['application-identifier']!=team+'.'+bundle: raise SystemExit('Profile bundle mismatch')
 if p.get('ProvisionedDevices') or p.get('ProvisionsAllDevices'): raise SystemExit('An App Store distribution profile is required')
-dest=Path.home()/'Library/MobileDevice/Provisioning Profiles'/(p['UUID']+'.mobileprovision')
+dest=Path.home()/'Library/Developer/Xcode/UserData/Provisioning Profiles'/(p['UUID']+'.mobileprovision')
 dest.parent.mkdir(parents=True,exist_ok=True)
 shutil.copyfile(Path(os.environ['RUNNER_TEMP'])/'still-profile.mobileprovision',dest)
 (Path(os.environ['RUNNER_TEMP'])/'still-profile-path').write_text(str(dest))

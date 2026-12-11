@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   unit-and-build:
-    runs-on: ${{ vars.APPLE_RUNNER || 'macos-latest' }}
+    runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
     steps:
       - uses: actions/checkout@v4
       - name: Validate translations
@@ -23,11 +23,11 @@ jobs:
           name: unit-coverage
           path: TestEvidence/
   native-ui:
-    runs-on: ${{ vars.APPLE_RUNNER || 'macos-latest' }}
+    runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
     strategy:
       fail-fast: false
       matrix:
-        device: ['iPhone 17', 'iPhone Duo']
+        device: ['iPhone 18 Pro', 'iPhone Duo']
     steps:
       - uses: actions/checkout@v4
       - name: Native UI tests and Xcode coverage

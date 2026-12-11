@@ -9,17 +9,16 @@
 
 ## 首次配置
 
-1. 建立 GitHub 私有仓库，推送 main，启用 Actions。
-2. 建立名为 `app-store` 的 GitHub Environment。建议对该环境配置 required reviewers；发布任务只能读取此环境的发布凭据。
+1. 仓库为 philying/still，main 推送触发 Actions。
+2. 在仓库 Settings → Environments 中配置名为 `app-store` 的 GitHub Environment。建议对该环境配置 required reviewers；发布任务只能读取此环境的发布凭据。
 3. Environment Variables：`APP_BUNDLE_ID`、`APPLE_TEAM_ID`、`APP_PROFILE_NAME`（仅支持英文字母、数字、空格、下划线、点、横线）。
 4. Environment Secrets：
    - `ASC_KEY_ID` / `ASC_ISSUER_ID` / `ASC_KEY_P8_BASE64`：App Store Connect API Key，私钥内容经 base64 编码。需要有上传和提交审核权限。
    - `CERTIFICATE_BASE64` / `CERTIFICATE_PASSWORD`：Apple Distribution 证书及私钥导出的加密 p12，以及它的密码。
    - `PROFILE_BASE64`：匹配正式 Bundle ID 和 CloudKit 容器的 App Store provisioning profile。
-   - `KEYCHAIN_PASSWORD`：随机的临时 CI keychain 密码。
-5. 将 entitlements 与 Infrastructure.swift 内的 iCloud 容器换成自己团队拥有的容器，部署生产 CloudKit schema。
+5. 在 Apple Developer 注册并关联 iCloud.design.still.authenticator 容器，部署生产 CloudKit schema，再生成分发描述文件。
 6. App Store Connect 预先建立 App，完成隐私政策、截图、年龄分级、隐私标签、审核说明、加密合规及版本资料。submit 不覆盖这些资料，缺项会失败。
-7. Runner 必须提供支持本项目的 Swift 工具链、iOS 模拟器运行时和 iPhone Duo 机型。macos-latest 不保证具有 Xcode 27 / Duo；若不具备，需选择已包含它们的 GitHub runner 镜像或专用 macOS runner，不能跳过 Duo 检查冒充通过。工作流通过仓库变量 `APPLE_RUNNER` 指定 runner 标签。
+7. 默认使用 GitHub 托管的 xcode-27 ARM64 镜像，按实际兼容的运行时分别运行 iPhone 18 Pro 和 iPhone Duo。仓库变量 APPLE_RUNNER 可覆盖镜像。
 8. 在本机或 CI 运行 bundle install 后，将生成的 Gemfile.lock 提交以锁定 fastlane 依赖。本次未下载或执行 fastlane，也未上传任何构建。
 
 ## 发布
@@ -35,7 +34,7 @@ git push origin v1.0.0
 
 ## 当前状态
 
-工作流文件已落地，尚未连接真实 GitHub 仓库或执行 GitHub Actions，尚未验证真实签名与 App Store 上传。正式启用前应先完成一次 TestFlight 上传演练，再启用提交审核。
+发布使用团队 5257U47Z24、Bundle ID design.still.still，分发描述文件名称约定为 STILL App Store。首次上传前，在 app-store 环境配置上述六项 Secrets。p8、p12 和 mobileprovision 文件分别使用 base64 单行编码。日常发布从 GitHub Actions → App Store delivery → Run workflow 选择 testflight，Apple 处理构建后可在 TestFlight 分配测试组。
 
 ## 月度订阅
 
