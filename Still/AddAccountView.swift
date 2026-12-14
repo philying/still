@@ -57,17 +57,25 @@ struct AddAccountView: View {
                 }.padding(24)
             }.background(Theme.paper)
         }
-        .navigationTitle("add.title").navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("action.cancel") { dismiss() }
-            }
-            ToolbarItem(placement: .confirmationAction) {
+        .toolbar(.hidden, for: .navigationBar)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HStack(spacing: 8) {
+                Button("action.cancel", role: .cancel) { dismiss() }
+                    .frame(minWidth: 44, minHeight: 44)
+                Spacer(minLength: 0)
+                Text("add.title").font(.headline).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
                 Button("add.save", action: save)
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+                    .frame(minWidth: 44, minHeight: 44)
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
                               secret.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityIdentifier("saveAccountButton")
             }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 8)
+            .background(Theme.paper)
         }
         .sheet(isPresented: $showScanner, onDismiss: {
             guard let pendingCode else { return }

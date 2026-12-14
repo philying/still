@@ -57,14 +57,16 @@ final class StillUITests: XCTestCase {
     func testScannedAccountNeedsExplicitConfirmation() {
         let app = launch(empty: true)
         app.buttons["addAccountButton"].tap()
-        let save = app.navigationBars.buttons["saveAccountButton"]
+        let save = app.buttons["saveAccountButton"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         XCTAssertFalse(save.isEnabled)
+        XCTAssertLessThan(save.frame.midY, app.buttons["Scan QR code"].firstMatch.frame.midY)
+        XCTAssertGreaterThan(save.frame.midX, app.buttons["Cancel"].frame.midX)
         let scan = app.buttons["Scan QR code"].firstMatch
         scan.tap()
         XCTAssertTrue(app.buttons["Scan again"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.textFields["Service name"].value as? String, "Example")
-        app.navigationBars.buttons["Cancel"].tap()
+        app.buttons["Cancel"].tap()
         XCTAssertFalse(app.staticTexts["Example"].exists)
         app.buttons["addAccountButton"].tap()
         scan.tap()
@@ -85,6 +87,7 @@ final class StillUITests: XCTestCase {
         let save = app.buttons["saveAccountButton"]
         XCTAssertTrue(save.waitForExistence(timeout: 10))
         XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: true, timeout: 10))
+        XCTAssertTrue(save.isHittable)
         save.tap()
         XCTAssertTrue(app.staticTexts["GitHub"].firstMatch.waitForExistence(timeout: 5))
         screenshot("new-account", app: app)
