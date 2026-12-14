@@ -82,7 +82,10 @@ final class StillUITests: XCTestCase {
         account.tap(); account.typeText("test@example.com")
         let secret = app.secureTextFields["secretField"]
         secret.tap(); secret.typeText("JBSWY3DPEHPK3PXP")
-        app.navigationBars.buttons["saveAccountButton"].tap()
+        let save = app.buttons["saveAccountButton"]
+        XCTAssertTrue(save.waitForExistence(timeout: 10))
+        XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: true, timeout: 10))
+        save.tap()
         XCTAssertTrue(app.staticTexts["GitHub"].firstMatch.waitForExistence(timeout: 5))
         screenshot("new-account", app: app)
     }
