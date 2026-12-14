@@ -8,7 +8,25 @@ public struct CloudSnapshot: Sendable {
     public init(data: Data?, version: String?) { self.data = data; self.version = version }
 }
 
-public enum ApplicationError: Error, Equatable { case missingKey, missingBackup, locked, conflict }
+public enum ApplicationError: Error, Equatable {
+    case missingKey, missingBackup, locked, conflict, cloudKey, cloudDecrypt
+    case cloudAccount, cloudNetwork, cloudQuota, cloudConfiguration, cloudUnavailable
+
+    var message: String {
+        switch self {
+        case .missingKey, .locked: "error.missingKey"
+        case .missingBackup: "error.noCloudBackup"
+        case .conflict: "error.cloudConflict"
+        case .cloudKey: "error.cloudKey"
+        case .cloudDecrypt: "error.cloudDecrypt"
+        case .cloudAccount: "error.cloudAccount"
+        case .cloudNetwork: "error.cloudNetwork"
+        case .cloudQuota: "error.cloudQuota"
+        case .cloudConfiguration: "error.cloudConfiguration"
+        case .cloudUnavailable: "error.cloudUnavailable"
+        }
+    }
+}
 
 @MainActor
 public struct AppDependencies {
@@ -125,14 +143,16 @@ public final class AppModel: ObservableObject {
             guard generation == session, isUnlocked else { return }
             let key: Data
             if snapshot.data != nil {
-                guard let existing = try dependencies.readKey(true) else { throw ApplicationError.missingKey }
+                guard let existing = try dependencies.readKey(true) else { throw ApplicationError.cloudKey }
                 key = existing
             } else {
                 if restoreOnly { throw ApplicationError.missingBackup }
                 guard !needsRecovery else { throw ApplicationError.missingKey }
                 key = try dependencies.createKey(true)
             }
-            let incoming = try snapshot.data.map { try VaultCrypto.open($0, key: key) } ?? []
+            let incoming: [OTPAccount]
+            do { incoming = try snapshot.data.map { try VaultCrypto.open($0, key: key) } ?? [] }
+            catch { throw ApplicationError.cloudDecrypt }
             let merged = VaultMerge.merge(local: vault.accounts, incoming: incoming)
             if !restoreOnly {
                 guard !needsRecovery else { throw ApplicationError.missingKey }
@@ -147,7 +167,7 @@ public final class AppModel: ObservableObject {
         } catch {
             guard generation == session else { return }
             syncKey = "sync.failed"
-            errorKey = restoreOnly ? "error.restoreCloud" : "error.sync"
+            errorKey = (error as? ApplicationError)?.message ?? (restoreOnly ? "error.restoreCloud" : "error.sync")
         }
     }
 

@@ -5,7 +5,7 @@ import LocalAuthentication
 import AuthenticatorCore
 import AuthenticatorApplication
 
-enum PlatformFailure: Error { case keychain(OSStatus), missingKey, cloudUnavailable, missingBackup, inconsistentCloud }
+enum PlatformFailure: Error { case keychain(OSStatus), inconsistentCloud }
 
 struct KeyStore {
     private let service = "design.still.authenticator.v1"
@@ -105,7 +105,11 @@ actor CloudVault {
     private let recordID = CKRecord.ID(recordName: "vault-v1")
 
     func snapshot() async throws -> CloudSnapshot {
-        guard try await container.accountStatus() == .available else { throw PlatformFailure.cloudUnavailable }
+        switch try await container.accountStatus() {
+        case .available: break
+        case .noAccount, .restricted: throw ApplicationError.cloudAccount
+        default: throw ApplicationError.cloudUnavailable
+        }
         do {
             let record = try await container.privateCloudDatabase.record(for: recordID)
             guard let data = record["payload"] as? Data else { throw PlatformFailure.inconsistentCloud }
@@ -126,6 +130,23 @@ actor CloudVault {
     }
 }
 
+private extension CKError {
+    var syncFailure: ApplicationError {
+        switch code {
+        case .notAuthenticated, .managedAccountRestricted: return .cloudAccount
+        case .networkFailure, .networkUnavailable: return .cloudNetwork
+        case .quotaExceeded: return .cloudQuota
+        case .serverRecordChanged, .unknownItem: return .conflict
+        case .badContainer, .missingEntitlement, .badDatabase, .invalidArguments, .serverRejectedRequest:
+            return .cloudConfiguration
+        case .partialFailure:
+            let failures = partialErrorsByItemID?.values.compactMap { $0 as? CKError }
+            return failures?.first { $0.code != .batchRequestFailed }?.syncFailure ?? .cloudUnavailable
+        default: return .cloudUnavailable
+        }
+    }
+}
+
 extension AppDependencies {
     static var live: AppDependencies {
         let keys = KeyStore(), cloud = CloudVault()
@@ -134,8 +155,14 @@ extension AppDependencies {
             openStorage: { try DiskVaultStorage.application() },
             readKey: { try keys.read(synchronized: $0) },
             createKey: { try keys.create(synchronized: $0) },
-            fetchCloud: { try await cloud.snapshot() },
-            saveCloud: { try await cloud.save($0, version: $1) }
+            fetchCloud: {
+                do { return try await cloud.snapshot() }
+                catch let error as CKError { throw error.syncFailure }
+            },
+            saveCloud: { data, version in
+                do { try await cloud.save(data, version: version) }
+                catch let error as CKError { throw error.syncFailure }
+            }
         )
     }
 }

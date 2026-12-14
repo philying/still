@@ -131,7 +131,7 @@ struct AppModelTests {
             model.prepareBackup()
             #expect(model.backupData == nil)
             await model.sync(restoreOnly: false)
-            #expect(model.errorKey == "error.sync")
+            #expect(model.errorKey == "error.missingKey")
             #expect(env.remote == nil && env.storage.data == backup)
             env.remote = backup; env.cloud = recovery
             await model.sync(restoreOnly: false)
@@ -145,7 +145,7 @@ struct AppModelTests {
         let env = TestEnvironment(), sut = TestEnvironment().model()
         await sut.unlock(reason: "test")
         await sut.sync(restoreOnly: true)
-        #expect(sut.errorKey == "error.restoreCloud")
+        #expect(sut.errorKey == "error.noCloudBackup")
         let model = env.model()
         await model.unlock(reason: "test")
         let a = try sampleAccount()
@@ -157,10 +157,31 @@ struct AppModelTests {
         env.cloudError = false
         env.remote = try VaultCrypto.seal([a], key: VaultCrypto.newKey())
         await model.sync(restoreOnly: true)
-        #expect(env.cloud == nil && model.errorKey == "error.restoreCloud")
+        #expect(env.cloud == nil && model.errorKey == "error.cloudKey")
         env.cloud = VaultCrypto.newKey()
         await model.sync(restoreOnly: false)
+        #expect(model.errorKey == "error.cloudDecrypt")
         #expect(env.storage.data == before && model.vault.accounts == [a])
+        env.onFetch = { throw ApplicationTestFailure.disk }
+        await model.sync(restoreOnly: true)
+        #expect(model.errorKey == "error.restoreCloud")
+    }
+
+    @Test func actionableCloudErrorsArePreserved() async {
+        let env = TestEnvironment()
+        let model = env.model()
+        await model.unlock(reason: "test")
+        let cases: [(ApplicationError, String)] = [
+            (.cloudAccount, "error.cloudAccount"), (.cloudNetwork, "error.cloudNetwork"),
+            (.cloudQuota, "error.cloudQuota"), (.cloudConfiguration, "error.cloudConfiguration"),
+            (.cloudUnavailable, "error.cloudUnavailable"), (.locked, "error.missingKey")
+        ]
+        for (failure, message) in cases {
+            env.onFetch = { throw failure }
+            await model.sync(restoreOnly: false)
+            #expect(model.errorKey == message)
+            #expect(model.syncKey == "sync.failed")
+        }
     }
 
     @Test func editsDuringSyncStayPendingAndKeepNewAccounts() async throws {
@@ -210,7 +231,7 @@ struct AppModelTests {
         #expect(!sut.needsRecovery && sut.vault.accounts == [account])
         env.onSave = { throw ApplicationError.conflict }
         await sut.sync(restoreOnly: false)
-        #expect(sut.errorKey == "error.sync")
+        #expect(sut.errorKey == "error.cloudConflict")
     }
 
     @Test func backupEncryptionFailureCanBeRetried() async throws {

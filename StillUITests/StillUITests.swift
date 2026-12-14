@@ -54,6 +54,25 @@ final class StillUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
     }
 
+    func testScannedAccountNeedsExplicitConfirmation() {
+        let app = launch(empty: true)
+        app.buttons["addAccountButton"].tap()
+        let save = app.navigationBars.buttons["saveAccountButton"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertFalse(save.isEnabled)
+        let scan = app.buttons["Scan QR code"].firstMatch
+        scan.tap()
+        XCTAssertTrue(app.buttons["Scan again"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.textFields["Service name"].value as? String, "Example")
+        app.navigationBars.buttons["Cancel"].tap()
+        XCTAssertFalse(app.staticTexts["Example"].exists)
+        app.buttons["addAccountButton"].tap()
+        scan.tap()
+        XCTAssertTrue(app.buttons["Scan again"].waitForExistence(timeout: 10))
+        save.tap()
+        XCTAssertTrue(app.staticTexts["Example"].firstMatch.waitForExistence(timeout: 5))
+    }
+
     func testManualAddAccount() {
         let app = launch(empty: true)
         app.buttons["addAccountButton"].tap()
@@ -63,7 +82,7 @@ final class StillUITests: XCTestCase {
         account.tap(); account.typeText("test@example.com")
         let secret = app.secureTextFields["secretField"]
         secret.tap(); secret.typeText("JBSWY3DPEHPK3PXP")
-        app.buttons["saveAccountButton"].tap()
+        app.navigationBars.buttons["saveAccountButton"].tap()
         XCTAssertTrue(app.staticTexts["GitHub"].firstMatch.waitForExistence(timeout: 5))
         screenshot("new-account", app: app)
     }

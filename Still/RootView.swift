@@ -57,7 +57,13 @@ struct RootView: View {
                     case .deleted: DeletedAccountsView()
                     }
                 }
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("action.close") { self.route = nil } } }
+                .toolbar {
+                    if route != .add || !membership.access.canUseAccounts {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("action.close") { self.route = nil }
+                        }
+                    }
+                }
             }
             .presentationDetents([.large])
         }

@@ -529,18 +529,50 @@
         }
       }
     },
-    "add.save": {
+    "add.scanned": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "添加账号"
+            "value": "已识别二维码，请核对账号后点右上角「添加」。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add account"
+            "value": "QR code scanned. Check the account, then tap Add."
+          }
+        }
+      }
+    },
+    "add.rescan": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新扫描"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan again"
+          }
+        }
+      }
+    },
+    "add.save": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
           }
         }
       }
@@ -662,13 +694,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "首次点击同步即启用 iCloud 备份。修改账号后请再次同步。只有成功上传后才显示已同步。密钥同步可能晚于云端数据，请保留独立加密备份。"
+            "value": "手动同步会合并本机与 iCloud 中的账号，包括服务名、账号、验证密钥、生成规则和删除记录。数据在本机加密，解密密钥通过 iCloud 钥匙串同步。动态验证码在本机生成。修改账号后请再次同步。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sync enables iCloud backup. Sync again after editing accounts. Synced appears only after a successful upload. Keys may arrive later than cloud data. Keep an independent encrypted backup."
+            "value": "Manual sync merges accounts on this device and in iCloud, including service names, accounts, setup keys, code settings and deletions. Data is encrypted on this device. The encryption key syncs via iCloud Keychain. Codes are generated locally. Sync again after changes."
           }
         }
       }
@@ -1414,13 +1446,157 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "同步失败。请检查 iCloud 账户、网络与容器配置。如有同步冲突，请重试；本机账号仍可使用。"
+            "value": "同步未完成。请稍后重试，或先导出加密备份。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sync failed. Check iCloud, network and container configuration. Retry conflicts. Local accounts remain available."
+            "value": "Sync could not finish. Try again later or export an encrypted backup."
+          }
+        }
+      }
+    },
+    "error.cloudAccount": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在系统设置中登录 Apple 账户，并允许 STILL 使用 iCloud。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to your Apple Account in Settings and allow STILL to use iCloud."
+          }
+        }
+      }
+    },
+    "error.cloudNetwork": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接到 iCloud，请检查网络后重试。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot reach iCloud. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "error.cloudQuota": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud 空间不足，请释放空间后重试。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free up space in iCloud and try again."
+          }
+        }
+      }
+    },
+    "error.cloudConfiguration": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud 未接受此版本的同步请求。请先导出加密备份，并向开发者反馈。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud rejected this version’s sync request. Export an encrypted backup and contact the developer."
+          }
+        }
+      }
+    },
+    "error.cloudConflict": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端账号已变更，请再次同步以合并最新内容。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accounts changed in iCloud. Sync again to merge the latest changes."
+          }
+        }
+      }
+    },
+    "error.cloudKey": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已有云端备份，解密密钥尚未同步。请确认两台设备使用同一 Apple 账户并开启 iCloud 钥匙串，稍后重试。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup key has not arrived. Use the same Apple Account with iCloud Keychain on both devices and try again later."
+          }
+        }
+      }
+    },
+    "error.cloudDecrypt": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法解密云端备份。请保留旧设备，并从旧设备导出加密备份。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot decrypt the iCloud backup. Keep the old device and export an encrypted backup from it."
+          }
+        }
+      }
+    },
+    "error.noCloudBackup": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Apple 账户下暂无备份。请先在旧设备上同步。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No backup was found for this Apple Account. Sync from the old device first."
+          }
+        }
+      }
+    },
+    "error.cloudUnavailable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud 暂时无法使用，请稍后重试。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud is temporarily unavailable. Try again later."
           }
         }
       }
